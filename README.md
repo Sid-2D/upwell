@@ -28,7 +28,7 @@ Tap **Play with friends** on the start screen or after a run.
 
 Plain HTML5 canvas and JavaScript in a single `index.html`. No framework, no build step and no dependencies apart from the Fredoka font from Google Fonts.
 
-The online modes use a small room server in `server/`: a Cloudflare Worker with one Durable Object per room code, which relays small JSON messages between phones. It keeps nothing once a room is empty.
+The online modes connect to a small room server at `connect.sidplay.dev/upwell`, which relays small JSON messages between phones and keeps nothing once a room is empty. It runs alongside GhostDrop's server. The `server/` folder holds the same room protocol as a Cloudflare Worker, handy for testing locally.
 
 ## Run it locally
 
@@ -44,4 +44,4 @@ Then visit http://localhost:8000.
 
 The site is static, so any static host works. The live version runs on Cloudflare Pages, which automatically deploys every push to `main`.
 
-The room server deploys with Wrangler from the `server/` folder (`npx wrangler deploy`) and runs on the Workers Free plan at `rooms.sidplay.dev`. To try it locally, run `npx wrangler dev` in `server/` and change `ROOMS` near the end of `index.html` to `http://127.0.0.1:8787`.
+To try the online modes against a local room server, run `npx wrangler dev` in `server/` and change `ROOMS` near the end of `index.html` to `http://127.0.0.1:8787`.

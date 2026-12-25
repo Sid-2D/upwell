@@ -1229,7 +1229,7 @@ function tetherHint() {
 }
 
 // ---------- online play ----------
-const ROOMS = 'https://rooms.sidplay.dev';
+const ROOMS = 'https://connect.sidplay.dev/upwell'; // Upwell rooms on GhostDrop's server
 const Net = { ws: null, code: '', kind: '', you: -1, host: -1, players: [], phase: 'lobby', mode: 'sprint', off: 0, best: 1e9, want: false, tries: 0, result: null, ghosts: {}, lastSnap: 0, lastSt: 0, sts: [], hOff: null };
 const pid = (() => {
   const mk = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => (b % 36).toString(36)).join('');
@@ -1249,7 +1249,7 @@ async function wakeServer(say) {
         const c = new AbortController(), to = setTimeout(() => c.abort(), 15000);
         const r = await fetch(ROOMS + '/', { cache: 'no-store', signal: c.signal });
         clearTimeout(to);
-        if (r.ok) { awake = Date.now(); return true; }
+        if (r.status < 500) { awake = Date.now(); return true; } // any answer from the server itself means it is awake
       } catch (e) {}
       await new Promise(r => setTimeout(r, 2000));
     }
