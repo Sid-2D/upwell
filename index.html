@@ -33,6 +33,35 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px;touch-action:mani
 #again:focus-visible,#snd:focus-visible{outline:3px solid #5ff2d6;outline-offset:3px}
 #snd{margin-top:10px;min-height:44px;padding:0 16px;background:transparent;color:#b9a6d6;font-size:15px}
 .how{margin:10px 0 0;font-size:13px;color:#9f8bbd;line-height:1.45}
+/* play with friends: menu, lobby and results */
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,3,12,.78);touch-action:manipulation;overflow-y:auto}
+.ov.on{display:flex}
+.ov .card{max-height:100%;overflow-y:auto}
+.btn{display:block;width:100%;min-height:52px;margin:8px 0 0;font-size:18px;font-weight:600;background:#2c1b42;color:#f4ecff;border:1px solid #4a3166}
+.btn.main{background:#ff9a3c;color:#2a1200;border:0}
+.btn.ghost{background:transparent;border:0;color:#b9a6d6;font-size:15px;min-height:44px}
+.btn:disabled{opacity:.5}
+.btn:focus-visible{outline:3px solid #5ff2d6;outline-offset:3px}
+.btn small{display:block;font-size:13px;font-weight:500;color:#b9a6d6;line-height:1.2;margin-top:-2px}
+.btn.main small{color:#5a2e00}
+.sub{margin:2px 0 6px;font-size:14px;color:#b9a6d6}
+.fld{display:block;width:100%;min-height:48px;margin:8px 0 0;padding:0 14px;border-radius:14px;border:1px solid #4a3166;background:#120a1d;color:#fff;font:600 18px Fredoka,system-ui,sans-serif;text-align:center;-webkit-user-select:text;user-select:text}
+.fld:focus{outline:2px solid #5ff2d6}
+.code{font-size:44px;font-weight:700;letter-spacing:6px;color:#ffcf6a;line-height:1.1;margin:4px 0}
+.plist{list-style:none;margin:12px 0 4px;padding:0;text-align:left}
+.plist li{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:6px 0;border-radius:14px;background:#241638;font-size:16px}
+.plist li b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plist li span{font-size:13px;color:#b9a6d6}
+.plist li .ok{color:#5ff2d6;font-weight:600}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 0}
+.seg button{min-height:44px;font-size:15px;font-weight:600;background:#241638;color:#b9a6d6;border:1px solid #3b2552}
+.seg button.on{background:#3d2660;color:#fff;border-color:#8a62d6}
+.seg button:disabled{cursor:default}
+.note{min-height:20px;margin:8px 0 0;font-size:13px;color:#ffb3b3}
+#mpBtn{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;min-height:46px;padding:0 20px;font-size:16px;font-weight:600;background:rgba(36,22,56,.85);color:#f4ecff;border:1px solid #4a3166;white-space:nowrap}
+#mpBtn.on{display:block}
+#mp{margin-top:6px;min-height:48px;width:100%;font-size:17px;font-weight:600;background:#2c1b42;color:#f4ecff;border:1px solid #4a3166}
 </style>
 </head>
 <body>
@@ -49,8 +78,44 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px;touch-action:mani
         <div><b id="ovB">0</b><span>best height</span></div>
       </div>
       <button id="again">Climb again</button>
+      <button id="mp">Play with friends</button>
       <button id="snd">Sound on</button>
-      <p class="how">Drag back and let go to fling. Webs catch you. Touch and hold while flying to pass through them. Walls bounce you, and bounce chains power up your next fling. Bounces, skips and gems raise your multiplier. New walls, webs and winds appear as you climb.</p>
+      <p class="how" id="ovHow">Drag back and let go to fling. Webs catch you. Touch and hold while flying to pass through them. Walls bounce you, and bounce chains power up your next fling. Bounces, skips and gems raise your multiplier. New walls, webs and winds appear as you climb.</p>
+    </div>
+  </div>
+  <button id="mpBtn">Play with friends</button>
+  <div id="menu" class="ov" role="dialog" aria-labelledby="mnT">
+    <div class="card">
+      <h1 id="mnT">Play with friends</h1>
+      <div id="mnMain">
+        <input id="mnName" class="fld" maxlength="12" placeholder="Your name" autocomplete="off" aria-label="Your name">
+        <button class="btn main" data-go="race">Race<small>2 to 4 phones, same shaft, first up wins</small></button>
+        <button class="btn" data-go="couch">Tether on one phone<small>Two climbers tied by silk, a thumb each</small></button>
+        <button class="btn" data-go="tether">Tether online<small>Two phones, one rope</small></button>
+        <button class="btn ghost" data-go="solo">Back to solo climb</button>
+      </div>
+      <div id="mnRoom" hidden>
+        <p class="sub" id="mnRoomT">Race</p>
+        <button class="btn main" id="mnCreate">Create a room</button>
+        <input id="mnCode" class="fld" maxlength="4" placeholder="Room code" autocomplete="off" autocapitalize="characters" aria-label="Room code">
+        <button class="btn" id="mnJoin">Join room</button>
+        <p class="note" id="mnNote" role="status"></p>
+        <button class="btn ghost" id="mnBack">Back</button>
+      </div>
+    </div>
+  </div>
+  <div id="lobby" class="ov" role="dialog" aria-labelledby="lbT">
+    <div class="card">
+      <h1 id="lbT">Race room</h1>
+      <div id="lbRes" hidden><ul class="plist" id="lbResList"></ul></div>
+      <div class="code" id="lbCode">----</div>
+      <button class="btn" id="lbShare">Share invite link</button>
+      <div class="seg" id="lbMode"><button data-m="sprint">Sprint to 250 m</button><button data-m="survival">Survival</button></div>
+      <ul class="plist" id="lbList"></ul>
+      <p class="sub" id="lbInfo"></p>
+      <button class="btn main" id="lbReady">I'm ready</button>
+      <p class="note" id="lbNote" role="status"></p>
+      <button class="btn ghost" id="lbLeave">Leave room</button>
     </div>
   </div>
 </div>
@@ -112,6 +177,7 @@ function audioInit() {
   if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
 }
 function tone(f, d, type = 'sine', f2 = 0, vol = 0.07) {
+  if (S && S.role === 'host' && MODE === 'tether') S.evq.push(['s', f, d, type, f2, vol]);
   if (!ac || stats.mute) return;
   try {
     const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
@@ -137,23 +203,40 @@ const FEAT = [
 const FH = {}; for (const f of FEAT) FH[f.k] = f.h;
 
 // ---------- run state ----------
-let S = null;
-function addAnchor(x, y, o = {}) { const a = Object.assign({ x, y, bx: x, r: AR, type: 'n', amp: 0, per: 3, ph: 0, alive: true, crT: -1, wall: false, hint: false }, o); S.anchors.push(a); return a; }
-function addGem(x, y) { S.gems.push({ x, y, alive: true, ph: Math.random() * 6 }); }
+// MODE: 'solo' (the classic climb), 'race' (online, rivals are ghosts) or 'tether' (two climbers on one strand)
+let S = null, MODE = 'solo';
+function addAnchor(x, y, o = {}) { const a = Object.assign({ id: S.nid++, x, y, bx: x, r: AR, type: 'n', amp: 0, per: 3, ph: 0, alive: true, crT: -1, wall: false, hint: false }, o); S.anchors.push(a); return a; }
+function addGem(x, y) { S.gems.push({ id: S.ngid++, x, y, alive: true, ph: Math.random() * 6 }); }
+// everything that belongs to one climber; the run (S) holds the world and the shared score
+function mkPlayer(x, y, id) {
+  return { id, x, y, vx: 0, vy: 0, state: 'hang', a: null, hangT: 0, ignore: null, skipped: new Set(), launchY: 0, launchT: undefined,
+    carry: 0, flB: 0, syrup: false, syrupT: 0, tautT: -9, whip: false, remote: false, rHold: false, rAim: false };
+}
+const team = () => S.ps || [S.p];
 
-function newRun() {
-  const seed = (Math.random() * 1e9) | 0;
+function newRun(o = {}) {
+  MODE = o.mode || 'solo';
+  const seed = o.seed != null ? o.seed >>> 0 : (Math.random() * 1e9) | 0;
   S = {
-    seed, R: rng(seed), t: 0, anchors: [], gems: [], parts: [], pops: [],
-    p: { x: 180, y: 3, vx: 0, vy: 0, state: 'hang', a: null, hangT: 0 },
-    walls: [], winds: [], vents: [], carry: 0, flB: 0, syrup: false, syrupT: 0, banner: null, seen: {}, windTop: 1e9, ventTop: 1e9,
-    camY: 0, murkY: 760, murkOn: false, murkT: 0, gentle: stats.runs < 5 ? 0.75 : 1,
-    score: 0, M: 1, chain: 0, bestChain: 0, maxH: 0, bankH: 0, launchY: 0, bestY: 0,
-    ignore: null, skipped: new Set(), flung: false, dead: false, deadT: 0, shown: false,
-    genY: 0, lastX: 180, newBest: false, pulse: 0, chainShow: 0, chainShowN: 0, cleanT: 0
+    seed, R: rng(seed), t: 0, anchors: [], gems: [], parts: [], pops: [], nid: 0, ngid: 0,
+    p: mkPlayer(180, 3, 0), ps: null,
+    walls: [], winds: [], vents: [], banner: null, seen: {}, windTop: 1e9, ventTop: 1e9,
+    camY: 0, murkY: 760, murkOn: false, murkT: 0, gentle: MODE === 'solo' ? (stats.runs < 5 ? 0.75 : 1) : MODE === 'tether' ? 0.85 : 1,
+    score: 0, M: 1, chain: 0, bestChain: 0, maxH: 0, bankH: 0, bestY: 0,
+    flung: false, dead: false, deadT: 0, shown: false,
+    genY: 0, lastX: 180, newBest: false, pulse: 0, chainShow: 0, chainShowN: 0, cleanT: 0,
+    race: o.race || null, couch: !!o.couch, role: o.role || 'local', lastCatcher: -1, yankT: -9, evq: []
   };
   // Hand-placed opening: straight up, a wall anchor, then a hold-to-skip lesson with a gem
-  const a0 = addAnchor(180, 0, { r: 18 });
+  let a0;
+  if (MODE === 'tether') {
+    // two starting webs, one climber on each, the strand slack between them
+    a0 = addAnchor(125, 0, { r: 16 }); const b0 = addAnchor(235, 0, { r: 16 });
+    S.ps = [mkPlayer(125, 3, 0), mkPlayer(235, 3, 1)]; S.p = S.ps[0];
+    S.ps[1].a = b0; S.ps[1].remote = S.role === 'host';
+  } else a0 = addAnchor(180, 0, { r: 18 });
+  if (MODE === 'tether') { addAnchor(180, -150, { r: 16 }); S.genY = -150; S.lastX = 180; }
+  else {
   addAnchor(180, -165, { r: 16 }); addAnchor(180, -320, { r: 16 }); addAnchor(180, -470);
   addAnchor(W - WX - AR, -620, { wall: true });
   addAnchor(90, -770);
@@ -161,20 +244,24 @@ function newRun() {
   addGem(200, -1040);
   addAnchor(200, -1160);
   S.genY = -1160; S.lastX = 200;
+  }
   S.p.a = a0;
-  S.camY = S.p.y - viewH * 0.62;
-  aim = null; ptrs.clear();
+  S.camY = focusY() - viewH * 0.62;
+  aims[0] = aims[1] = null; ptrs.clear();
   gen();
 }
+// the height the camera follows: the climber, or the middle of the strand
+function focusY() { return S.ps ? (S.ps[0].y + S.ps[1].y) / 2 : S.p.y; }
 
 function gen() { while (S.genY > S.camY - 900) genNext(); }
 function genNext() {
   const R = S.R, h = -S.genY / PXM, d = Math.min(1, h / 450);
   let dy = 125 + R() * 55 + d * 55; if (R() < 0.12 + 0.1 * d) dy += 40;
+  if (MODE === 'tether') dy *= 0.8; // webs a little closer, so the strand can reach
   const y = S.genY - dy;
   let x, o = {};
   if (R() < 0.2) { o.wall = true; x = S.lastX > 180 ? WX + AR : W - WX - AR; }
-  else { let n = 0; do { x = 60 + R() * 240; n++; } while ((Math.abs(x - S.lastX) < 45 || Math.abs(x - S.lastX) > 200) && n < 12); }
+  else { const far = MODE === 'tether' ? 150 : 200; let n = 0; do { x = 60 + R() * 240; n++; } while ((Math.abs(x - S.lastX) < 45 || Math.abs(x - S.lastX) > far) && n < 12); }
   const roll = R();
   if (!o.wall && h > FH.swing && roll < 0.16 + 0.12 * d) {
     o.type = 's'; o.len = 60 + R() * 30; o.amp = 0.6 + R() * 0.35; o.w = 6.283 / (1.8 + R() * 0.8); o.ph = R() * 6.283;
@@ -210,8 +297,9 @@ function genNext() {
 }
 
 // ---------- effects ----------
-function pop(x, y, txt, col = '#fff', size = 16) { S.pops.push({ x, y, txt, col, size, life: 1.1, max: 1.1 }); }
+function pop(x, y, txt, col = '#fff', size = 16) { S.pops.push({ x, y, txt, col, size, life: 1.1, max: 1.1 }); if (S.role === 'host') S.evq.push(['p', x | 0, y | 0, txt, col, size]); }
 function burst(x, y, n, col, sp = 220, life = 0.6, g = 300) {
+  if (S.role === 'host') S.evq.push(['x', x | 0, y | 0, n, col, sp, life, g]);
   for (let i = 0; i < n; i++) {
     const a = Math.random() * 6.283, v = sp * (0.3 + Math.random() * 0.7);
     S.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: life * (0.5 + Math.random() * 0.5), max: life, r: 1.5 + Math.random() * 2.5, col, g });
@@ -242,23 +330,31 @@ function fly(o, dt) {
 }
 function anchorVel(a) { return a && a.vx !== undefined ? [a.vx, a.vy] : [0, 0]; }
 function addMult(v) { S.M = Math.min(9, S.M + v); }
+const partner = p => S.ps ? S.ps[1 - p.id] : null;
 
-function launch(vx, vy) {
-  const p = S.p, a = p.a;
+function launch(p, vx, vy) {
+  const a = p.a;
   p.state = 'fly'; p.vx = vx; p.vy = vy; p.a = null;
-  S.launchY = p.y; S.launchT = S.t; S.skipped.clear(); S.carry = 0; S.flB = 0;
-  if (a.type === 'c') { breakAnchor(a); S.ignore = null; } else S.ignore = a;
+  p.launchY = p.y; p.launchT = S.t; p.skipped.clear(); p.carry = 0; p.flB = 0;
+  if (!a) p.ignore = null; // a swing fling from the end of the strand
+  else if (a.type === 'c') { breakAnchor(a); p.ignore = null; } else p.ignore = a;
   S.murkOn = true; S.flung = true;
   tone(260, 0.18, 'triangle', 620, 0.06); vib(8);
 }
-function breakAnchor(a) { a.alive = false; burst(a.x, a.y, 16, '#ffae4a', 120, 0.6, -60); burst(a.x, a.y, 8, '#6a5560', 60, 0.9, 40); tone(520, 0.28, 'sawtooth', 90, 0.03); }
+function breakAnchor(a) { a.alive = false; if (S.role === 'host' && a.id !== undefined) S.evq.push(['b', a.id]); burst(a.x, a.y, 16, '#ffae4a', 120, 0.6, -60); burst(a.x, a.y, 8, '#6a5560', 60, 0.9, 40); tone(520, 0.28, 'sawtooth', 90, 0.03); }
 
-function catchA(a) {
-  const p = S.p, sp = Math.hypot(p.vx, p.vy);
-  p.state = 'hang'; p.a = a; p.hangT = 0; p.vx = p.vy = 0; p.x = a.x; p.y = a.y + 3;
-  const lost = a.y > S.launchY + 20 && (S.chain > 0 || S.M > 1.01);
+function catchA(p, a) {
+  const sp = Math.hypot(p.vx, p.vy), mate = partner(p), whip = p.whip;
+  p.state = 'hang'; p.a = a; p.hangT = 0; p.vx = p.vy = 0; p.x = a.x; p.y = a.y + 3; p.whip = false;
+  const lost = a.y > p.launchY + 20 && (S.chain > 0 || S.M > 1.01);
   if (lost) { pop(a.x, a.y - 34, 'Chain lost', '#a8a0b8', 14); S.M = 1; S.chain = 0; }
   else if (sp < 250 && a.type !== 'f' && a.type !== 'moss') { addMult(0.5); S.chain++; pop(a.x, a.y - 52, 'Perfect', '#5ff2d6', 18); vib([12, 30, 12]); tone(880, 0.25, 'sine', 1320, 0.06); }
+  if (mate && a.type !== 'f') {
+    // tether: taking turns builds the team multiplier, two catches in a row by one climber reset it
+    if (S.lastCatcher === p.id && S.M > 1.01) { S.M = 1; pop(a.x, a.y - 70, 'Take turns', '#a8a0b8', 14); }
+    else if (whip && mate.state === 'hang' && a.y < mate.y - 30) { addMult(0.5); S.chain += 2; pop(a.x, a.y - 70, 'Whip!', '#ffe08a', 19); vib([10, 20, 10]); tone(660, 0.2, 'triangle', 1320, 0.06); }
+    S.lastCatcher = p.id;
+  }
   const gain = Math.max(0, S.maxH - S.bankH); S.bankH = S.maxH;
   let pts = gain * 10 * S.M + S.chain * S.chain * 15 * S.M;
   const close = S.murkOn && S.murkY - p.y < 170 && pts > 0;
@@ -267,23 +363,23 @@ function catchA(a) {
   if (pts > 0) { S.score += pts; pop(a.x, a.y - 22, '+' + pts + (close ? ' close call' : ''), close ? '#c9a8ff' : '#ffffff', close ? 17 : 15); }
   if (S.chain >= 2) { S.chainShow = 1.2; S.chainShowN = S.chain; }
   S.bestChain = Math.max(S.bestChain, S.chain); S.chain = 0;
-  if (!lost && S.flB > 0) { S.carry = Math.min(0.4, S.flB * 0.1); pop(a.x, a.y + 34, '+' + Math.round(S.carry * 100) + '% power', '#ffd48a', 13); }
-  S.flB = 0;
-  if (a.type === 'c') a.crT = 1.3;
-  a.wobT = S.t;
+  if (!lost && p.flB > 0) { p.carry = Math.min(0.4, p.flB * 0.1); pop(a.x, a.y + 34, '+' + Math.round(p.carry * 100) + '% power', '#ffd48a', 13); }
+  p.flB = 0;
+  if (a.type === 'c') { a.crT = 1.3; if (S.role === 'host') S.evq.push(['c', a.id]); }
+  a.wobT = S.t; if (S.role === 'host' && a.id !== undefined) S.evq.push(['w', a.id]);
   burst(a.x, a.y, 8, a.type === 'f' ? '#ffb36b' : '#e6fff9', 110, 0.4, 0);
   tone(420 + Math.min(S.M, 9) * 40, 0.09, 'sine', 0, 0.07); vib(12);
 }
-function onBounce(b) {
-  const p = S.p, wx = b.side ? W - WX : WX, dir = b.side ? 1 : -1;
+function onBounce(p, b) {
+  const wx = b.side ? W - WX : WX, dir = b.side ? 1 : -1;
   if (b.kind === 'moss') {
     burst(wx, p.y, 10, '#8fe36a', 120, 0.5, 200); pop(p.x - dir * 30, p.y - 20, 'Stuck', '#a8f08a', 14);
-    catchA({ x: b.lim, bx: b.lim, y: p.y - 3, r: 0, type: 'moss', alive: true }); return;
+    catchA(p, { x: b.lim, bx: b.lim, y: p.y - 3, r: 0, type: 'moss', alive: true }); return;
   }
   if (b.kind === 'ice') { burst(wx, p.y, 6, '#d6f6ff', 100, 0.4, 100); if (b.fast) { pop(p.x - dir * 24, p.y, 'Ice', '#cfefff', 12); tone(1200, 0.06, 'triangle', 600, 0.02); } return; }
   burst(wx, p.y, b.kind === 'rubber' ? 12 : 6, b.kind === 'rubber' ? '#ff6fb5' : '#ffb36b', 160, 0.4, 200);
   if (b.fast) {
-    S.chain++; S.flB++;
+    S.chain++; p.flB++;
     if (b.kind === 'rubber') { addMult(0.35); pop(p.x - dir * 24, p.y, 'Boing', '#ff8fc6', 14); tone(300, 0.12, 'sine', 700, 0.05); vib(10); }
     else { addMult(0.25); pop(p.x - dir * 20, p.y, 'Bounce', '#ffcf8a', 13); tone(700, 0.05, 'square', 0, 0.025); vib(6); }
   }
@@ -294,29 +390,43 @@ function onSkip(a) {
 }
 function getGem(g) {
   g.alive = false; S.chain++; addMult(0.5);
+  if (S.role === 'host') S.evq.push(['g', g.id]);
   const pts = Math.round(100 * S.M); S.score += pts;
   pop(g.x, g.y - 20, 'Gem +' + pts, '#ff7ec0', 17); burst(g.x, g.y, 18, '#ff6fb5', 230, 0.6, 0);
   tone(990, 0.12, 'sine', 1480, 0.06); setTimeout(() => tone(1480, 0.15, 'sine', 0, 0.04), 70); vib(10);
 }
-function die() {
-  const p = S.p; S.dead = true; S.deadT = 0;
+function die(p) {
+  S.dead = true; S.deadT = 0;
   burst(p.x, p.y, 40, '#ffb347', 320, 0.9, 100); burst(p.x, p.y, 20, '#9b6bff', 200, 0.9, -60);
   tone(200, 0.6, 'sawtooth', 50, 0.05); vib([30, 40, 60]);
-  aim = null;
+  aims[0] = aims[1] = null;
   S.bestChain = Math.max(S.bestChain, S.chain);
   const h = Math.floor(S.maxH);
-  stats.runs++;
-  if (h > stats.best) { stats.best = h; S.newBest = true; }
-  if (S.score > stats.bestScore) { stats.bestScore = S.score; S.newBest = true; }
-  stats.bestChain = Math.max(stats.bestChain, S.bestChain);
-  saveStats();
+  if (MODE === 'solo') {
+    stats.runs++;
+    if (h > stats.best) { stats.best = h; S.newBest = true; }
+    if (S.score > stats.bestScore) { stats.bestScore = S.score; S.newBest = true; }
+    stats.bestChain = Math.max(stats.bestChain, S.bestChain);
+    saveStats();
+  } else if (MODE === 'tether') {
+    const tb = store.get('tetherBest', 0);
+    if (h > tb) { store.set('tetherBest', h); S.newBest = true; }
+    if (S.role === 'host') { hostState(); netSend({ t: 'end', h, score: S.score, chain: S.bestChain }); }
+  } else if (MODE === 'race') raceOut('dead');
 }
 function waveAt(x) { return Math.sin(x * 0.04 + S.t * 2) * 6 + Math.sin(x * 0.09 - S.t * 3) * 3; }
 
-function holding() { for (const v of ptrs.values()) if (v.hold) return true; return false; }
+// is this climber's thumb holding the screen while in flight (pass through webs)?
+function holding(p) {
+  if (!p) p = S.p;
+  if (p.remote) return p.rHold;
+  for (const v of ptrs.values()) if (v.hold && v.pl === p.id) return true;
+  return false;
+}
+// tether: a hanging climber whose thumb is on the screen braces against yanks
+const braced = p => p.remote ? p.rAim : !!aims[p.id];
 
-function step(dt) {
-  const p = S.p; S.t += dt;
+function moveAnchors() {
   for (const a of S.anchors) {
     if (a.type === 'm') { const w = 6.2832 / a.per; a.x = a.bx + a.amp * Math.sin(S.t * w + a.ph); a.vx = a.amp * w * Math.cos(S.t * w + a.ph); a.vy = 0; }
     else if (a.type === 's') {
@@ -325,122 +435,204 @@ function step(dt) {
       a.vx = a.len * Math.cos(th) * thd; a.vy = -a.len * Math.sin(th) * thd;
     }
   }
-  if (!S.dead) {
-    if (p.state === 'hang') {
-      const a = p.a; p.x = a.x; p.y = a.y + 3; p.hangT += dt;
-      if (p.hangT > 0.8 && S.M > 1) S.M = Math.max(1, S.M - 0.45 * dt);
-      if (p.hangT > 1.2 && S.carry > 0) S.carry = Math.max(0, S.carry - 0.2 * dt);
-      if (a.type === 'c' && a.crT >= 0) {
-        a.crT -= dt;
-        if (Math.random() < dt * 30) { const q = Math.random() * 6.283, d = a.r * 1.6 * Math.max(0, a.crT / 1.3); S.parts.push({ x: a.x + Math.cos(q) * d, y: a.y + Math.sin(q) * d, vx: (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 40, life: 0.5, max: 0.5, r: 1.2 + Math.random() * 1.8, col: Math.random() < 0.6 ? '#ffb347' : '#ff6a2a', g: -80 }); }
-        if (a.crT < 0) { breakAnchor(a); p.state = 'fly'; p.a = null; p.vx = 0; p.vy = 40; S.launchY = p.y; S.ignore = null; S.skipped.clear(); aim = null; }
-      }
-    } else {
-      const b = fly(p, dt);
-      if (b) onBounce(b);
-      if (p.state !== 'fly') { /* stuck to moss */ } else {
-      const hold = holding();
-      for (const a of S.anchors) {
-        if (!a.alive || Math.abs(p.y - a.y) > 60) continue;
-        const d = Math.hypot(p.x - a.x, p.y - a.y), cr = a.r + PR;
-        if (a === S.ignore) { if (d > cr + 8 || S.t - S.launchT > 0.4) S.ignore = null; else continue; }
-        if (d < cr) {
-          if (hold) { if (!S.skipped.has(a)) { S.skipped.add(a); onSkip(a); } }
-          else { catchA(a); break; }
-        }
-      }
-      if (p.state === 'fly' && p.vy > 0 && p.y > FLOOR - PR && S.murkY > FLOOR + 20) {
-        p.y = FLOOR - PR; catchA({ x: p.x, bx: p.x, y: FLOOR - PR - 3, r: 0, type: 'f', alive: true });
-      }
-      for (const g of S.gems) if (g.alive && Math.abs(p.y - g.y) < 30 && Math.hypot(p.x - g.x, p.y - g.y) < PR + GR + 2) getGem(g);
-      }
-      if (p.state === 'fly' && Math.random() < dt * 70) S.parts.push({ x: p.x + (Math.random() - 0.5) * 6, y: p.y + (Math.random() - 0.5) * 6, vx: -p.vx * 0.05, vy: -p.vy * 0.05, life: 0.45, max: 0.45, r: 2 + Math.random() * 2.5, col: holding() ? '#8fe9ff' : '#ff9a3c', g: -40 });
+}
+
+function stepPlayer(p, dt) {
+  if (p.state === 'hang') {
+    const a = p.a; p.x = a.x; p.y = a.y + 3; p.hangT += dt;
+    if (p.hangT > 0.8 && S.M > 1 && !(S.ps && partner(p).state === 'fly')) S.M = Math.max(1, S.M - 0.45 * dt);
+    if (p.hangT > 1.2 && p.carry > 0) p.carry = Math.max(0, p.carry - 0.2 * dt);
+    if (a.type === 'c' && a.crT >= 0) {
+      a.crT -= dt;
+      if (Math.random() < dt * 30) { const q = Math.random() * 6.283, d = a.r * 1.6 * Math.max(0, a.crT / 1.3); S.parts.push({ x: a.x + Math.cos(q) * d, y: a.y + Math.sin(q) * d, vx: (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 40, life: 0.5, max: 0.5, r: 1.2 + Math.random() * 1.8, col: Math.random() < 0.6 ? '#ffb347' : '#ff6a2a', g: -80 }); }
+      if (a.crT < 0) dropOff(p, a);
     }
-    S.bestY = Math.min(S.bestY, p.y);
-    S.maxH = Math.max(S.maxH, -p.y / PXM);
+  } else {
+    const b = fly(p, dt);
+    if (b) onBounce(p, b);
+    if (p.state !== 'fly') { /* stuck to moss */ } else {
+    const hold = holding(p);
+    for (const a of S.anchors) {
+      if (!a.alive || Math.abs(p.y - a.y) > 60) continue;
+      const d = Math.hypot(p.x - a.x, p.y - a.y), cr = a.r + PR;
+      if (a === p.ignore) { if (d > cr + 8 || S.t - p.launchT > 0.4) p.ignore = null; else continue; }
+      if (d < cr) {
+        if (hold) { if (!p.skipped.has(a)) { p.skipped.add(a); onSkip(a); } }
+        else if (S.ps && partner(p).a === a) continue; // one climber per web
+        else { catchA(p, a); break; }
+      }
+    }
+    if (p.state === 'fly' && p.vy > 0 && p.y > FLOOR - PR && S.murkY > FLOOR + 20) {
+      p.y = FLOOR - PR; catchA(p, { x: p.x, bx: p.x, y: FLOOR - PR - 3, r: 0, type: 'f', alive: true });
+    }
+    for (const g of S.gems) if (g.alive && Math.abs(p.y - g.y) < 30 && Math.hypot(p.x - g.x, p.y - g.y) < PR + GR + 2) getGem(g);
+    }
+    if (p.state === 'fly' && Math.random() < dt * 70) trail(p);
+  }
+}
+function trail(p) { S.parts.push({ x: p.x + (Math.random() - 0.5) * 6, y: p.y + (Math.random() - 0.5) * 6, vx: -p.vx * 0.05, vy: -p.vy * 0.05, life: 0.45, max: 0.45, r: 2 + Math.random() * 2.5, col: holding(p) ? '#8fe9ff' : PALS[pcol(p)].trail, g: -40 }); }
+// a web gives way under you (burnt through, or torn loose by the strand)
+function dropOff(p, a) { breakAnchor(a); p.state = 'fly'; p.a = null; p.vx = 0; p.vy = 40; p.launchY = p.y; p.ignore = null; p.skipped.clear(); if (!p.remote) aims[p.id] = null; }
+
+// ---------- tether: the silk strand ----------
+const TL = 250; // strand length (12.5 m)
+function strand() {
+  const [a, b] = S.ps, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+  if (d <= TL || d < 1) return;
+  const fa = a.state !== 'fly', fb = b.state !== 'fly';
+  if (fa && fb) return; // both on webs that drifted apart: the strand stretches
+  const nx = dx / d, ny = dy / d, over = d - TL, wa = fa ? 0 : fb ? 1 : 0.5, wb = fb ? 0 : fa ? 1 : 0.5;
+  a.x += nx * over * wa; a.y += ny * over * wa; b.x -= nx * over * wb; b.y -= ny * over * wb;
+  a.x = clamp(a.x, XMIN, XMAX); b.x = clamp(b.x, XMIN, XMAX);
+  const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; // > 0 while pulling apart
+  if (rv > 0) {
+    const imp = rv * 1.12; // a little snap back
+    a.vx += nx * imp * wa; a.vy += ny * imp * wa; b.vx -= nx * imp * wb; b.vy -= ny * imp * wb;
+    if (rv > 240) {
+      S.yankT = S.t; vib(14); tone(180 + Math.min(rv, 900) * 0.3, 0.08, 'triangle', 90, 0.05);
+      const anc = fa ? a : fb ? b : null;
+      if (anc && anc.a && anc.a.type === 'c' && anc.a.alive && rv > 420) {
+        if (braced(anc)) pop(anc.x, anc.y - 30, 'Braced', '#bfe9ff', 13);
+        else { pop(anc.x, anc.y - 30, 'Torn loose!', '#ffb3b3', 15); dropOff(anc, anc.a); }
+      }
+    }
+  }
+  for (const p of S.ps) if (p.state === 'fly') p.tautT = S.t;
+}
+// tether: hanging at the end of a taut strand below your partner, you can fling again
+function canSwing(p) { const m = partner(p); return !!m && p.state === 'fly' && m.state === 'hang' && S.t - p.tautT < 0.25 && p.y > m.y - 20; }
+
+function step(dt) {
+  S.t += dt;
+  moveAnchors();
+  const T = team();
+  if (!S.dead) {
+    if (!(MODE === 'race' && !raceLive())) for (const p of T) stepPlayer(p, dt);
+    if (S.ps) strand();
+    for (const p of T) { S.bestY = Math.min(S.bestY, p.y); S.maxH = Math.max(S.maxH, -p.y / PXM); }
+    if (MODE === 'race' && !S.race.out && S.race.mode === 'sprint' && S.p.y <= FINISH_Y) raceOut('fin');
   } else S.deadT += dt;
-  if (S.murkOn) {
+  if (MODE === 'race') {
+    const rt = raceTime();
+    if (rt > 0) { S.murkOn = true; S.murkY = 760 - murkDist(rt, S.race.mode); }
+  } else if (S.murkOn) {
     S.murkT += dt;
     const v = Math.min((24 + 1.15 * S.murkT) * S.gentle, 155);
     S.murkY = Math.min(S.murkY - v * dt, S.bestY + 650);
   }
-  if (!S.dead) {
-    const depth = p.y - (S.murkY + waveAt(p.x));
-    const was = S.syrup; S.syrup = depth > -PR * 0.5;
-    if (S.syrup) {
-      S.syrupT += dt;
-      if (p.state === 'fly') { const k = Math.exp(-8 * dt); p.vx *= k; p.vy *= k; }
-      if (!was) { pop(p.x, p.y - 30, 'Sinking!', '#c9a8ff', 15); vib(20); tone(120, 0.3, 'sine', 70, 0.05); }
+  if (!S.dead && !(S.race && S.race.out)) {
+    for (const p of T) {
+      const depth = p.y - (S.murkY + waveAt(p.x));
+      const was = p.syrup; p.syrup = depth > -PR * 0.5;
+      if (p.syrup) {
+        p.syrupT += dt;
+        if (p.state === 'fly') { const k = Math.exp(-8 * dt); p.vx *= k; p.vy *= k; }
+        if (!was) { pop(p.x, p.y - 30, 'Sinking!', '#c9a8ff', 15); vib(20); tone(120, 0.3, 'sine', 70, 0.05); }
+      }
+      if (depth > 34) { die(p); break; }
     }
-    if (depth > 34) die();
   }
+  stepFx(dt);
+}
+function stepFx(dt) {
   for (const q of S.parts) { q.life -= dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.99; }
   for (const q of S.pops) { q.life -= dt; q.y -= 32 * dt; }
   S.cleanT += dt;
   if (S.cleanT > 0.5) {
     S.cleanT = 0;
     S.parts = S.parts.filter(q => q.life > 0); S.pops = S.pops.filter(q => q.life > 0);
-    const cut = S.murkY + 300;
-    S.anchors = S.anchors.filter(a => a.y < cut && (a.alive || a === p.a));
+    const cut = S.murkY + 300, held = team().map(p => p.a);
+    S.anchors = S.anchors.filter(a => a.y < cut && (a.alive || held.includes(a)));
     S.gems = S.gems.filter(g => g.alive && g.y < cut);
     S.walls = S.walls.filter(w => w.y0 < cut); S.winds = S.winds.filter(w => w.y0 < cut); S.vents = S.vents.filter(v => v.y0 < cut);
   }
 }
 
 // ---------- input ----------
+// pointer id -> { hold, pl }; pl is the climber that pointer controls
 const ptrs = new Map();
-let aim = null;
-function aimVel() {
-  if (!aim) return null;
+const aims = [null, null];
+// which climber a touch controls: in couch Tether the left half is climber 0 and the right half climber 1
+function ctrlOf(e) {
+  if (MODE !== 'tether') return 0;
+  if (S.couch) { const r = cv.getBoundingClientRect(); return e.clientX - r.left < r.width / 2 ? 0 : 1; }
+  return S.role === 'guest' ? 1 : 0;
+}
+function aimVel(pl = 0) {
+  const aim = aims[pl];
+  if (!aim || !S) return null;
   const dx = aim.sx - aim.cx, dy = aim.sy - aim.cy, L = Math.hypot(dx, dy);
   if (L < 14) return null;
-  const pw = Math.min(L, maxDrag) / maxDrag, sp = (VMIN + (VMAX - VMIN) * pw) * (1 + (S ? S.carry : 0));
-  const [avx, avy] = S ? anchorVel(S.p.a) : [0, 0];
-  return { x: dx / L * sp + avx * 1.4, y: dy / L * sp + avy * 1.4, pw };
+  return flingVel(team()[pl], dx / L, dy / L, Math.min(L, maxDrag) / maxDrag);
 }
+// the launch velocity for a drag direction (ux, uy) and power (0-1); also used for a remote partner's fling
+function flingVel(p, ux, uy, pw) {
+  const sp = (VMIN + (VMAX - VMIN) * pw) * (1 + p.carry);
+  let [avx, avy] = anchorVel(p.a);
+  if (!p.a && canSwing(p)) { avx = p.vx * 0.57; avy = p.vy * 0.57; } // a swing fling carries the swing's speed
+  return { x: ux * sp + avx * 1.4, y: uy * sp + avy * 1.4, pw };
+}
+const canAim = p => p.state === 'hang' || (S.ps && canSwing(p));
+function inputLocked() { return !S || S.dead || (MODE === 'race' && (!raceLive() || !!S.race.out)) || (!!S.startAt && netNow() < S.startAt); }
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); audioInit();
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-  if (!S || S.dead) return;
+  if (inputLocked()) return;
+  const pl = ctrlOf(e), p = team()[pl];
   let hold = false;
-  if (S.p.state === 'hang' && !aim) aim = { id: e.pointerId, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, max: false };
-  else if (S.p.state === 'fly') hold = true;
-  ptrs.set(e.pointerId, { hold });
+  if (canAim(p) && !aims[pl]) { aims[pl] = { id: e.pointerId, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, max: false }; if (S.role === 'guest') netSend({ t: 'in', k: 'aim', on: true }); }
+  else if (p.state === 'fly') { hold = true; if (S.role === 'guest') netSend({ t: 'in', k: 'hold', on: true }); }
+  ptrs.set(e.pointerId, { hold, pl });
 });
 cv.addEventListener('pointermove', e => {
-  if (aim && e.pointerId === aim.id) {
+  for (const aim of aims) if (aim && e.pointerId === aim.id) {
     e.preventDefault(); aim.cx = e.clientX; aim.cy = e.clientY;
-    const v = aimVel(), mx = !!(v && v.pw >= 1);
+    const v = aimVel(aims.indexOf(aim)), mx = !!(v && v.pw >= 1);
     if (mx && !aim.max) vib(5);
     aim.max = mx;
   }
 });
 function endPtr(e, cancel) {
+  const pt = ptrs.get(e.pointerId);
   ptrs.delete(e.pointerId);
-  if (aim && e.pointerId === aim.id) {
-    const v = cancel ? null : aimVel(); aim = null;
-    if (v && S && !S.dead && S.p.state === 'hang') launch(v.x, v.y);
+  if (pt && pt.hold && S && S.role === 'guest' && ![...ptrs.values()].some(v => v.hold)) netSend({ t: 'in', k: 'hold', on: false });
+  for (let pl = 0; pl < 2; pl++) {
+    const aim = aims[pl];
+    if (!aim || e.pointerId !== aim.id) continue;
+    const v = cancel ? null : aimVel(pl); aims[pl] = null;
+    if (S.role === 'guest') {
+      // online Tether guest: the host runs the climb, so send the drag and let it launch us
+      const L = Math.hypot(aim.sx - aim.cx, aim.sy - aim.cy);
+      if (v) netSend({ t: 'in', k: 'fling', dx: (aim.sx - aim.cx) / L, dy: (aim.sy - aim.cy) / L, pw: v.pw });
+      else netSend({ t: 'in', k: 'aim', on: false });
+      continue;
+    }
+    const p = team()[pl];
+    if (v && S && !inputLocked() && canAim(p)) { if (!p.a) p.whip = true; launch(p, v.x, v.y); }
   }
 }
 cv.addEventListener('pointerup', e => endPtr(e, false));
 cv.addEventListener('pointercancel', e => endPtr(e, true));
 cv.addEventListener('lostpointercapture', e => { if (ptrs.has(e.pointerId)) endPtr(e, false); });
 cv.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('touchmove', e => { if (e.target === cv || !over.contains(e.target)) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (e.target === cv || !(e.target.closest && e.target.closest('.ov,#over'))) e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
 
 function showOver() {
   S.shown = true;
+  const tet = MODE === 'tether';
+  $('ovT').textContent = tet ? 'The Murk caught you both' : 'The Murk caught you';
+  $('ovHow').hidden = tet;
   $('ovH').textContent = Math.floor(S.maxH);
   $('ovS').textContent = S.score.toLocaleString();
   $('ovC').textContent = S.bestChain;
-  $('ovB').textContent = stats.best + ' m';
+  $('ovB').textContent = (tet ? store.get('tetherBest', 0) : stats.best) + ' m';
   $('nb').style.display = S.newBest ? 'block' : 'none';
   over.classList.add('on'); again.disabled = true;
   setTimeout(() => { again.disabled = false; try { again.focus({ preventScroll: true }); } catch (e) {} }, 350);
 }
-again.addEventListener('click', () => { over.classList.remove('on'); audioInit(); newRun(); });
+again.addEventListener('click', () => { over.classList.remove('on'); audioInit(); newRun(MODE === 'tether' ? { mode: 'tether', couch: true } : {}); });
 function sndLabel() { snd.textContent = stats.mute ? 'Sound off' : 'Sound on'; }
 snd.addEventListener('click', () => { stats.mute = !stats.mute; store.set('mute', stats.mute); sndLabel(); if (!stats.mute) { audioInit(); tone(660, 0.1); } });
 sndLabel();
@@ -556,20 +748,20 @@ function drawAir(top) {
   }
 }
 function drawAnchor(a, p, hold) {
-  if (!a.alive && a !== p.a) return;
+  if (!a.alive && !team().some(q => q.a === a)) return;
   const burning = a.type === 'c' && a.crT >= 0;
   const x = a.x, y = a.y, r = a.r, R = r * 1.6;
   // short wobble after a catch, so the web reads as catching you
   const wb = a.wobT !== undefined ? Math.max(0, 1 - (S.t - a.wobT) / 0.6) : 0;
   const jig = 1 + 0.14 * wb * Math.sin((S.t - (a.wobT || 0)) * 32);
-  const sag = 3 * wb + (a === p.a && p.state === 'hang' ? 2 : 0);
+  const sag = 3 * wb + (team().some(q => q.a === a && q.state === 'hang') ? 2 : 0);
   if (a.type === 's') {
     const rl = Math.hypot(a.px - x, a.py - y) || 1;
     ctx.strokeStyle = 'rgba(255,224,160,.6)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(a.px, a.py); ctx.lineTo(x + (a.px - x) / rl * R * 0.9, y + (a.py - y) / rl * R * 0.9); ctx.stroke();
     ctx.fillStyle = '#7a5a2a'; ctx.beginPath(); ctx.arc(a.px, a.py, 3.5, 0, 6.283); ctx.fill();
   }
   const col = a.type === 's' ? [255, 206, 110] : a.type === 'c' ? [196, 164, 128] : a.type === 'm' ? [182, 156, 255] : [110, 238, 214];
-  ctx.globalAlpha = hold && p.state === 'fly' && a !== S.ignore ? 0.4 : 1;
+  ctx.globalAlpha = hold && p.state === 'fly' && a !== p.ignore ? 0.4 : 1;
   if (a.type === 'm') {
     ctx.strokeStyle = 'rgba(160,130,255,.25)'; ctx.lineWidth = 2; ctx.setLineDash([4, 6]);
     ctx.beginPath(); ctx.moveTo(a.bx - a.amp, y); ctx.lineTo(a.bx + a.amp, y); ctx.stroke(); ctx.setLineDash([]);
@@ -662,31 +854,61 @@ function drawGem(g) {
   ctx.fillStyle = '#ffc2e0'; ctx.beginPath(); ctx.moveTo(0, -s * 1.2); ctx.lineTo(s * 0.8, 0); ctx.lineTo(0, -s * 0.1); ctx.closePath(); ctx.fill();
   ctx.restore();
 }
-function drawCreature(p, hold, look) {
-  if (S.dead) return;
+// creature colours: 0 is the classic orange climber, the others are for rivals and the second Tether climber
+const PALS = [
+  { c0: '#fffbea', c1: '#ffcf5a', c2: '#ff7a2a', f1: '#ffd36e', f2: '#ff8a3c', g0: 'rgba(255,170,70,.5)', g1: 'rgba(255,140,40,0)', trail: '#ff9a3c', dot: '#ff9a3c' },
+  { c0: '#f0fffb', c1: '#7ff5dc', c2: '#1fb39a', f1: '#b5fff0', f2: '#3fd9bd', g0: 'rgba(90,240,210,.5)', g1: 'rgba(60,220,190,0)', trail: '#4fe8cc', dot: '#5ff2d6' },
+  { c0: '#fff0f7', c1: '#ff9fd0', c2: '#e0408f', f1: '#ffc2e2', f2: '#ff6fb5', g0: 'rgba(255,110,180,.5)', g1: 'rgba(255,90,170,0)', trail: '#ff6fb5', dot: '#ff6fb5' },
+  { c0: '#f6f0ff', c1: '#c4a8ff', c2: '#7a4fe0', f1: '#ddd0ff', f2: '#a98bff', g0: 'rgba(170,140,255,.5)', g1: 'rgba(150,120,255,0)', trail: '#a98bff', dot: '#a98bff' }
+];
+function pcol(p) { return MODE === 'tether' ? p.id : MODE === 'race' && Net.you >= 0 ? Net.you % 4 : 0; }
+function drawCreature(p, hold, look, o = {}) {
+  if (S.dead && !o.ghost) return;
+  const C = PALS[o.pal !== undefined ? o.pal : pcol(p)];
   const sp = Math.hypot(p.vx, p.vy);
   let ang = 0, st = 1;
   if (p.state === 'fly' && sp > 30) { ang = Math.atan2(p.vy, p.vx); st = 1 + Math.min(sp / 2600, 0.35); }
   else { ang = Math.PI / 2; st = 1.08 + Math.sin(S.t * 3) * 0.03; }
+  if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
   const gl = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, 46);
-  gl.addColorStop(0, hold ? 'rgba(140,230,255,.5)' : 'rgba(255,170,70,.5)'); gl.addColorStop(1, 'rgba(255,140,40,0)');
+  gl.addColorStop(0, hold ? 'rgba(140,230,255,.5)' : C.g0); gl.addColorStop(1, C.g1);
   ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(p.x, p.y, 46, 0, 6.283); ctx.fill();
   ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(ang); ctx.scale(st, 1 / st); ctx.rotate(-ang);
   for (let i = 0; i < 3; i++) {
     const a = -Math.PI / 2 + (i - 1) * 0.7 + Math.sin(S.t * 9 + i * 2) * 0.15;
-    ctx.fillStyle = i === 1 ? '#ffd36e' : '#ff8a3c';
+    ctx.fillStyle = i === 1 ? C.f1 : C.f2;
     ctx.beginPath(); ctx.arc(Math.cos(a) * 9, Math.sin(a) * 9 - 1, 4 + Math.sin(S.t * 12 + i) * 0.8, 0, 6.283); ctx.fill();
   }
   const bg = ctx.createRadialGradient(-3, -4, 1, 0, 0, PR);
-  bg.addColorStop(0, '#fffbea'); bg.addColorStop(0.5, '#ffcf5a'); bg.addColorStop(1, '#ff7a2a');
+  bg.addColorStop(0, C.c0); bg.addColorStop(0.5, C.c1); bg.addColorStop(1, C.c2);
   ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, PR, 0, 6.283); ctx.fill();
   const ex = Math.cos(look) * 3, ey = Math.sin(look) * 3;
   ctx.fillStyle = '#2a1030';
   ctx.beginPath(); ctx.ellipse(-4 + ex, -1 + ey, 1.8, 2.6, 0, 0, 6.283); ctx.ellipse(4 + ex, -1 + ey, 1.8, 2.6, 0, 0, 6.283); ctx.fill();
-  if (S.syrup) { ctx.fillStyle = 'rgba(120,70,220,.45)'; ctx.beginPath(); ctx.arc(0, 0, PR + 1, 0, 6.283); ctx.fill(); }
-  if (S.carry > 0 && p.state === 'hang') { ctx.strokeStyle = 'rgba(255,230,160,.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, PR + 6, -Math.PI / 2, -Math.PI / 2 + S.carry / 0.4 * 6.283); ctx.stroke(); }
+  if (p.syrup) { ctx.fillStyle = 'rgba(120,70,220,.45)'; ctx.beginPath(); ctx.arc(0, 0, PR + 1, 0, 6.283); ctx.fill(); }
+  if (p.carry > 0 && p.state === 'hang') { ctx.strokeStyle = 'rgba(255,230,160,.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, PR + 6, -Math.PI / 2, -Math.PI / 2 + p.carry / 0.4 * 6.283); ctx.stroke(); }
   if (hold) { ctx.strokeStyle = 'rgba(160,235,255,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, PR + 4 + Math.sin(S.t * 20) * 1, 0, 6.283); ctx.stroke(); }
   ctx.restore();
+  if (o.name) {
+    ctx.fillStyle = C.dot; ctx.font = '600 12px Fredoka, system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(o.name, p.x, p.y - PR - 12);
+  }
+  ctx.globalAlpha = 1;
+}
+// tether: the silk strand, slack and sagging or taut with a glint just after a yank
+function drawStrand() {
+  const [a, b] = S.ps, d = Math.hypot(b.x - a.x, b.y - a.y), slack = Math.max(0, TL - d);
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + slack * 0.55, yk = Math.max(0, 1 - (S.t - S.yankT) / 0.35);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = `rgba(255,240,220,${0.18 + 0.25 * yk})`; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(mx, my, b.x, b.y); ctx.stroke();
+  ctx.strokeStyle = slack < 2 ? `rgba(255,248,235,${0.85 + 0.15 * yk})` : 'rgba(240,232,255,.7)'; ctx.lineWidth = 1.6 + yk;
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(mx, my, b.x, b.y); ctx.stroke();
+  if (slack < 2) { // a glint that runs along the taut strand
+    const k = (S.t * 1.4) % 1, gx = a.x + (b.x - a.x) * k, gy = a.y + (b.y - a.y) * k;
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(gx, gy, 1.8 + yk * 1.5, 0, 6.283); ctx.fill();
+  }
+  ctx.lineCap = 'butt';
 }
 function drawFloor(P) {
   if (FLOOR > S.camY + viewH + 10) return;
@@ -752,7 +974,7 @@ function drawPreview(p, v) {
   if (hit) { ctx.strokeStyle = 'rgba(255,236,200,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(hit.x, hit.y, hit.r + 7, 0, 6.283); ctx.stroke(); }
   // pull band and power ring
   const L = Math.hypot(v.x, v.y), ux = v.x / L, uy = v.y / L, pull = 14 + v.pw * 34;
-  ctx.strokeStyle = S.carry > 0 ? '#ffffff' : v.pw >= 1 ? '#ffe08a' : 'rgba(255,200,140,.7)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.strokeStyle = p.carry > 0 ? '#ffffff' : v.pw >= 1 ? '#ffe08a' : 'rgba(255,200,140,.7)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - ux * pull, p.y - uy * pull); ctx.stroke();
   ctx.strokeStyle = 'rgba(255,220,150,.35)'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(p.x, p.y, PR + 8, -Math.PI / 2, -Math.PI / 2 + v.pw * 6.283); ctx.stroke();
@@ -765,7 +987,9 @@ function drawHud(P) {
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left'; ctx.fillStyle = '#fff';
   ctx.font = '700 30px Fredoka, system-ui, sans-serif'; ctx.fillText(Math.floor(S.maxH) + ' m', 16, 40);
-  ctx.font = '500 13px Fredoka, system-ui, sans-serif'; ctx.fillStyle = '#b9a6d6'; ctx.fillText('best ' + Math.max(stats.best, Math.floor(S.maxH)) + ' m', 17, 58);
+  ctx.font = '500 13px Fredoka, system-ui, sans-serif'; ctx.fillStyle = '#b9a6d6';
+  const bestTxt = MODE === 'race' ? (S.race.mode === 'sprint' ? 'finish at ' + FINISH_M + ' m' : 'survival') : 'best ' + Math.max(MODE === 'tether' ? store.get('tetherBest', 0) : stats.best, Math.floor(S.maxH)) + ' m';
+  ctx.fillText(bestTxt, 17, 58);
   ctx.textAlign = 'right'; ctx.fillStyle = '#fff';
   ctx.font = '600 24px Fredoka, system-ui, sans-serif'; ctx.fillText(S.score.toLocaleString(), cssW - 16, 38);
   ctx.font = '500 13px Fredoka, system-ui, sans-serif'; ctx.fillStyle = '#b9a6d6'; ctx.fillText('score', cssW - 16, 56);
@@ -775,7 +999,8 @@ function drawHud(P) {
   ctx.fillStyle = 'rgba(255,255,255,.08)';
   ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cssW / 2 - 40, 14, 80, 34, 17); else ctx.rect(cssW / 2 - 40, 14, 80, 34); ctx.fill();
   ctx.fillStyle = mc; ctx.font = '700 22px Fredoka, system-ui, sans-serif'; ctx.fillText('\u00d7' + m.toFixed(1), cssW / 2, 39);
-  if (p.state === 'hang' && p.hangT > 0.8 && m > 1) {
+  if (MODE === 'race') raceHud();
+  else if (p.state === 'hang' && p.hangT > 0.8 && m > 1 && !(S.ps && partner(p).state === 'fly')) {
     ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = '500 12px Fredoka, system-ui, sans-serif'; ctx.fillText('draining', cssW / 2, 64);
   }
   // chain counter
@@ -808,11 +1033,12 @@ function drawHud(P) {
     ctx.fillText('Murk ' + Math.ceil(below / PXM) + ' m below', cssW / 2, cssH - 14);
   }
   // first-run hint
-  if (!S.flung && !S.dead) {
+  if (MODE === 'tether' && !S.flung && !S.dead) { tetherHint(); return; }
+  if (!S.flung && !S.dead && !(MODE === 'race' && raceTime() < 0.8)) {
     const sx = p.x * scale, sy = (p.y - S.camY) * scale;
     ctx.fillStyle = 'rgba(255,240,220,.92)'; ctx.font = `700 ${Math.round(cssW * 0.13)}px Fredoka, system-ui, sans-serif`;
-    ctx.fillText('Upwell', cssW / 2, cssH * 0.2 + 20);
-    if (!aim) {
+    ctx.fillText(MODE === 'race' ? 'Race' : 'Upwell', cssW / 2, cssH * 0.2 + 20);
+    if (!aims[0]) {
       const k = (S.t * 0.8) % 1, e = k < 0.7 ? k / 0.7 : 1, d = e * Math.min(110, cssH * 0.14);
       ctx.strokeStyle = 'rgba(255,240,220,.35)'; ctx.setLineDash([3, 6]); ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(sx, sy + 24); ctx.lineTo(sx, sy + 24 + d); ctx.stroke(); ctx.setLineDash([]);
@@ -825,33 +1051,40 @@ function drawHud(P) {
 }
 
 function render() {
-  const p = S.p, P = pal(-S.camY / PXM), hold = holding() && p.state === 'fly';
+  const p = S.p, P = pal(-S.camY / PXM), T = team(), fy = focusY();
+  const holder = T.find(q => q.state === 'fly' && holding(q)), hold = !!holder;
   const k = dpr * scale;
   ctx.setTransform(k, 0, 0, k, 0, 0);
   drawBack(P);
   ctx.setTransform(k, 0, 0, k, 0, -S.camY * k);
-  drawWalls(P, S.camY, p.y);
+  drawWalls(P, S.camY, fy);
   drawSurfaces(S.camY);
   drawAir(S.camY);
+  if (MODE === 'race') drawFinish();
   const top = S.camY - 60, bot = S.camY + viewH + 60;
   for (const g of S.gems) if (g.alive && g.y > top && g.y < bot) drawGem(g);
-  for (const a of S.anchors) if (a.y > top && a.y < bot) drawAnchor(a, p, hold);
+  for (const a of S.anchors) if (a.y > top && a.y < bot) drawAnchor(a, holder || p, hold);
   ctx.globalCompositeOperation = 'lighter';
   for (const q of S.parts) { if (q.life <= 0) continue; ctx.globalAlpha = clamp(q.life / q.max, 0, 1); ctx.fillStyle = q.col; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.283); ctx.fill(); }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  let look = Math.PI / 2;
-  const v = aimVel();
-  if (p.state === 'fly') look = Math.atan2(p.vy, p.vx); else if (v) look = Math.atan2(v.y, v.x); else look = -Math.PI / 2;
-  drawCreature(p, hold, look);
+  if (MODE === 'race') drawGhosts();
+  if (S.ps && !S.dead) drawStrand();
+  for (const q of T) {
+    const v = aimVel(q.id);
+    let look;
+    if (q.state === 'fly' && !v) look = Math.atan2(q.vy, q.vx); else if (v) look = Math.atan2(v.y, v.x); else look = -Math.PI / 2;
+    drawCreature(q, q.state === 'fly' && holding(q), look);
+  }
   drawFloor(P);
   drawMurk();
   // light falls off away from the creature
-  const lg = ctx.createRadialGradient(p.x, p.y, 40, p.x, p.y, viewH * 0.8);
+  const lx = S.ps ? (S.ps[0].x + S.ps[1].x) / 2 : p.x;
+  const lg = ctx.createRadialGradient(lx, fy, S.ps ? 90 : 40, lx, fy, viewH * 0.8);
   lg.addColorStop(0, 'rgba(4,2,10,0)'); lg.addColorStop(1, 'rgba(4,2,10,.6)');
   ctx.fillStyle = lg; ctx.fillRect(0, S.camY, W, viewH);
   ctx.setTransform(k, 0, 0, k, 0, 0); drawFore(P, p);
   ctx.setTransform(k, 0, 0, k, 0, -S.camY * k);
-  if (v && p.state === 'hang' && !S.dead) drawPreview(p, v);
+  if (!S.dead) for (const q of T) { const v = aimVel(q.id); if (v && canAim(q)) drawPreview(q, v); }
   ctx.textAlign = 'center';
   for (const q of S.pops) {
     if (q.life <= 0) continue;
@@ -863,25 +1096,387 @@ function render() {
   drawHud(P);
 }
 
+// ---------- race: shared shaft, rivals as ghosts ----------
+const FINISH_M = 250, FINISH_Y = -FINISH_M * PXM;
+function raceTime() { return S && S.race ? (netNow() - S.race.at) / 1000 : 0; }
+function raceLive() { return raceTime() >= 0; }
+// how far the Murk has risen after t seconds of a race; everyone gets the same schedule
+function murkDist(t, mode) {
+  const sv = mode === 'survival', v0 = sv ? 30 : 24, ac = sv ? 2.4 : 1.15, vm = sv ? 280 : 155, t1 = (vm - v0) / ac;
+  return t < t1 ? v0 * t + ac * t * t / 2 : v0 * t1 + ac * t1 * t1 / 2 + vm * (t - t1);
+}
+function raceOut(kind) {
+  if (S.race.out) return;
+  const rt = raceTime();
+  S.race.out = kind; S.race.outT = rt; aims[0] = null;
+  netSend({ t: 'snap', rt, x: S.p.x, y: S.p.y, vx: 0, vy: 0, s: 0, h: Math.floor(S.maxH) });
+  netSend({ t: kind, rt, h: Math.floor(S.maxH) });
+  if (kind === 'fin') {
+    burst(S.p.x, S.p.y, 40, '#ffd36e', 300, 0.9, 60); burst(S.p.x, S.p.y, 20, '#fff6d0', 200, 0.7, -40);
+    tone(660, 0.15, 'triangle', 990, 0.06); setTimeout(() => tone(990, 0.3, 'triangle', 1320, 0.06), 140); vib([20, 40, 20, 40, 60]);
+  }
+}
+function ghost(id) { return Net.ghosts[id] || (Net.ghosts[id] = { id, snaps: [], h: 0, out: null, seen: 0, name: nameOf(id) }); }
+function nameOf(id) { const p = Net.players.find(q => q.id === id) || (S && S.race && S.race.players || []).find(q => q.id === id); return p ? p.name : 'Player'; }
+function onSnap(m) {
+  const g = ghost(m.id);
+  if (g.snaps.length && m.rt < g.snaps[g.snaps.length - 1].rt) return;
+  g.snaps.push(m); if (g.snaps.length > 40) g.snaps.shift();
+  g.h = Math.max(g.h, m.h); g.seen = performance.now();
+}
+// where a rival is at race time rt: between two snapshots, or flown on from the last one
+function ghostPos(g, rt) {
+  const sn = g.snaps;
+  if (!sn.length) return null;
+  if (rt <= sn[0].rt) return sn[0];
+  const l = sn[sn.length - 1];
+  if (rt <= l.rt) {
+    for (let i = sn.length - 1; i > 0; i--) {
+      const a = sn[i - 1], b = sn[i];
+      if (a.rt <= rt) { const f = (rt - a.rt) / ((b.rt - a.rt) || 1); return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, vx: b.vx, vy: b.vy, s: b.s }; }
+    }
+  }
+  if (l.s !== 1 || g.out) return l;
+  const o = { x: l.x, y: l.y, vx: l.vx, vy: l.vy, s: 1 };
+  for (let t = Math.min(rt - l.rt, 0.5); t > 0; t -= STEP) fly(o, STEP);
+  return o;
+}
+function ghostList() {
+  const rt = raceTime() - 0.15, out = [];
+  for (const id in Net.ghosts) {
+    const g = Net.ghosts[id];
+    if (+id === Net.you || (g.out === 'dead' && rt > g.outT + 0.6)) continue;
+    const q = ghostPos(g, rt);
+    if (q) out.push({ g, q, stale: performance.now() - g.seen > 2500 && !g.out });
+  }
+  return out;
+}
+function drawGhosts() {
+  for (const { g, q, stale } of ghostList()) {
+    const look = q.s === 1 ? Math.atan2(q.vy, q.vx) : -Math.PI / 2;
+    drawCreature({ x: q.x, y: q.y, vx: q.vx, vy: q.vy, state: q.s === 1 ? 'fly' : 'hang', carry: 0, syrup: false }, false, look, { ghost: true, pal: g.id % 4, alpha: stale ? 0.18 : 0.45, name: g.name });
+  }
+}
+function drawFinish() {
+  if (S.race.mode !== 'sprint' || FINISH_Y < S.camY - 40 || FINISH_Y > S.camY + viewH + 40) return;
+  const y = FINISH_Y, sh = 0.5 + 0.5 * Math.sin(S.t * 3);
+  const g = ctx.createLinearGradient(0, y - 40, 0, y + 10);
+  g.addColorStop(0, 'rgba(255,207,90,0)'); g.addColorStop(1, `rgba(255,207,90,${0.18 + 0.12 * sh})`);
+  ctx.fillStyle = g; ctx.fillRect(WX, y - 40, W - 2 * WX, 50);
+  ctx.strokeStyle = '#ffd36e'; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
+  ctx.beginPath(); ctx.moveTo(WX, y); ctx.lineTo(W - WX, y); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#ffe9b0'; ctx.font = '700 16px Fredoka, system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('FINISH', W / 2, y - 12);
+}
+const ordinal = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
+function fmtT(t) { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
+function raceHud() {
+  const rt = raceTime(), R = S.race, gl = ghostList();
+  ctx.textAlign = 'center';
+  if (rt >= 0) {
+    // live place by current height, counting rivals still climbing or finished
+    let place = 1; const myH = R.out === 'fin' ? 1e9 : -S.p.y;
+    for (const id in Net.ghosts) { const g = Net.ghosts[id]; if (+id === Net.you) continue; const l = g.snaps[g.snaps.length - 1]; const gh = g.out === 'fin' ? 1e9 - g.outT : l ? -l.y : 0; if (gh > myH || (g.out === 'fin' && R.out === 'fin' && g.outT < R.outT)) place++; }
+    const n = 1 + Object.keys(Net.ghosts).filter(id => +id !== Net.you).length;
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = '500 12px Fredoka, system-ui, sans-serif';
+    ctx.fillText(fmtT(R.out ? R.outT : rt) + (n > 1 && R.out !== 'dead' ? ' \u00b7 ' + ordinal(place) + ' of ' + n : ''), cssW / 2, 64);
+  }
+  if (rt < 0.8) { // countdown
+    const n = Math.ceil(-rt), txt = rt < 0 ? String(n) : 'Go!', f = rt < 0 ? 1 - (-rt - Math.floor(-rt)) : rt / 0.8;
+    ctx.globalAlpha = rt < 0 ? 1 : 1 - f; ctx.fillStyle = rt < 0 ? '#fff' : '#5ff2d6';
+    ctx.font = `700 ${Math.round(cssW * (0.24 + 0.06 * f))}px Fredoka, system-ui, sans-serif`;
+    ctx.fillText(txt, cssW / 2, cssH * 0.42); ctx.globalAlpha = 1;
+  }
+  if (R.out) {
+    ctx.fillStyle = 'rgba(20,10,34,.8)';
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cssW / 2 - 130, cssH * 0.3 - 30, 260, 62, 18); else ctx.rect(cssW / 2 - 130, cssH * 0.3 - 30, 260, 62); ctx.fill();
+    ctx.fillStyle = R.out === 'fin' ? '#ffd36e' : '#c9b3ff'; ctx.font = '700 20px Fredoka, system-ui, sans-serif';
+    ctx.fillText(R.out === 'fin' ? 'Finished in ' + R.outT.toFixed(1) + ' s' : R.out === 'end' ? 'Race over' : 'Out at ' + Math.floor(S.maxH) + ' m', cssW / 2, cssH * 0.3);
+    ctx.fillStyle = '#b9a6d6'; ctx.font = '500 13px Fredoka, system-ui, sans-serif';
+    ctx.fillText(gl.length ? 'Waiting for the others' : 'Waiting for results', cssW / 2, cssH * 0.3 + 20);
+  }
+  // arrows for rivals above or below the screen
+  for (const { g, q } of gl) {
+    const sy = (q.y - S.camY) * scale, sx = clamp(q.x * scale, 40, cssW - 40);
+    if (sy > 70 && sy < cssH - 10) continue;
+    const up = sy <= 70, ay = up ? 92 : cssH - 46, gap = Math.round((S.p.y - q.y) / PXM), C = PALS[g.id % 4];
+    ctx.fillStyle = C.dot; ctx.beginPath();
+    if (up) { ctx.moveTo(sx, ay - 10); ctx.lineTo(sx - 8, ay); ctx.lineTo(sx + 8, ay); } else { ctx.moveTo(sx, ay + 10); ctx.lineTo(sx - 8, ay); ctx.lineTo(sx + 8, ay); }
+    ctx.fill();
+    ctx.font = '600 12px Fredoka, system-ui, sans-serif';
+    ctx.fillText(g.name + ' ' + (gap > 0 ? '+' : '') + gap + ' m', sx, up ? ay + 16 : ay - 8);
+  }
+}
+function leaderY() { let y = null; for (const { g, q } of ghostList()) if (g.out !== 'dead' && (y === null || q.y < y)) y = q.y; return y; }
+
+// ---------- tether hints ----------
+function tetherHint() {
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(255,240,220,.92)'; ctx.font = `700 ${Math.round(cssW * 0.13)}px Fredoka, system-ui, sans-serif`;
+  ctx.fillText('Tether', cssW / 2, cssH * 0.2 + 20);
+  ctx.font = '600 15px Fredoka, system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,240,220,.85)';
+  const lines = S.couch ? ['Left thumb flings the orange climber,', 'right thumb the teal one.'] : S.role === 'guest' ? ['You are the teal climber.', 'Drag anywhere to fling.'] : ['You are the orange climber.', 'Drag anywhere to fling.'];
+  lines.push('Take turns: one holds a web, one flings.');
+  lines.forEach((t, i) => ctx.fillText(t, cssW / 2, cssH * 0.2 + 52 + i * 21));
+  if (S.couch) {
+    ctx.strokeStyle = 'rgba(255,240,220,.15)'; ctx.setLineDash([4, 8]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cssW / 2, cssH * 0.55); ctx.lineTo(cssW / 2, cssH - 20); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (S.startAt && netNow() < S.startAt) {
+    ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.round(cssW * 0.24)}px Fredoka, system-ui, sans-serif`;
+    ctx.fillText(String(Math.ceil((S.startAt - netNow()) / 1000)), cssW / 2, cssH * 0.72);
+  }
+}
+
+// ---------- online play ----------
+const ROOMS = 'https://rooms.sidplay.dev';
+const Net = { ws: null, code: '', kind: '', you: -1, host: -1, players: [], phase: 'lobby', mode: 'sprint', off: 0, best: 1e9, want: false, tries: 0, result: null, ghosts: {}, lastSnap: 0, lastSt: 0, sts: [], hOff: null };
+const pid = (() => {
+  const mk = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => (b % 36).toString(36)).join('');
+  try { let v = sessionStorage.getItem('upwell.pid'); if (!v) { v = mk(); sessionStorage.setItem('upwell.pid', v); } return v; } catch (e) { return mk(); }
+})();
+const myName = () => String(store.get('name', '') || 'Player').slice(0, 12);
+function netNow() { return Date.now() + Net.off; }
+function netSend(m) { if (Net.ws && Net.ws.readyState === 1) { try { Net.ws.send(JSON.stringify(m)); } catch (e) {} } }
+async function netCreate(kind) {
+  menuNote('Creating a room\u2026'); $('mnCreate').disabled = true;
+  try {
+    const r = await fetch(ROOMS + '/new?kind=' + kind, { method: 'POST' });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json(); menuNote(''); netJoin(j.code);
+  } catch (e) { menuNote("Couldn't reach the room server. Check your connection and try again."); }
+  $('mnCreate').disabled = false;
+}
+function netJoin(code) {
+  netClose();
+  Object.assign(Net, { code: code.toUpperCase(), kind: '', want: true, tries: 0, result: null, players: [], you: -1, host: -1, phase: 'lobby', ghosts: {} });
+  try { history.replaceState(null, '', '?room=' + Net.code); } catch (e) {}
+  showOv(lobby); renderLobby(); connect();
+}
+function connect() {
+  const ws = new WebSocket(ROOMS.replace(/^http/, 'ws') + '/room/' + Net.code + '?pid=' + pid + '&name=' + encodeURIComponent(myName()));
+  Net.ws = ws; Net.best = 1e9;
+  ws.onopen = () => { Net.tries = 0; lobbyNote(''); for (let i = 0; i < 5; i++) setTimeout(() => netSend({ t: 'ping', c: Date.now() }), i * 150); };
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } onNet(m); };
+  ws.onclose = () => {
+    if (Net.ws !== ws) return;
+    Net.ws = null;
+    if (!Net.want) return;
+    if (Net.tries++ < 6) { lobbyNote('Reconnecting\u2026'); setTimeout(() => { if (Net.want && !Net.ws) connect(); }, 700 * Net.tries); }
+    else lobbyNote('Lost the connection to the room. Leave and join again.');
+  };
+}
+function netClose() { Net.want = false; if (Net.ws) { const w = Net.ws; Net.ws = null; try { w.close(1000); } catch (e) {} } }
+function leaveRoom() {
+  netClose(); Net.code = '';
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  hideOvs(); newRun();
+}
+const ERR = { noroom: "That room code doesn't exist. Check it, or create a new room.", full: 'That room is full.', started: 'That room is already playing. Try again when they finish.', badpid: 'Something went wrong. Reload the page and try again.' };
+function onNet(m) {
+  switch (m.t) {
+    case 'welcome': Net.you = m.you; Net.kind = m.kind; if (Net.best > 1e8) Net.off = m.now - Date.now(); renderLobby(); if (m.start) onStart(m.start); break;
+    case 'pong': { const rtt = Date.now() - m.c; if (rtt < Net.best) { Net.best = rtt; Net.off = m.s + rtt / 2 - Date.now(); } break; }
+    case 'room': Object.assign(Net, { kind: m.kind, mode: m.mode, phase: m.phase, host: m.host, players: m.players }); for (const p of m.players) if (Net.ghosts[p.id]) Net.ghosts[p.id].name = p.name; renderLobby(); break;
+    case 'start': onStart(m); break;
+    case 'snap': if (MODE === 'race') onSnap(m); break;
+    case 'fin': case 'dead':
+      if (MODE === 'race') { const g = ghost(m.id); g.out = m.t; g.outT = m.rt; g.h = Math.max(g.h, m.h); S.banner = { t: g.name + (m.t === 'fin' ? ' finished!' : ' is out at ' + m.h + ' m'), life: 3 }; }
+      break;
+    case 'result':
+      Net.result = m;
+      if (MODE === 'race' && S.race && !S.race.out && !S.dead) S.race.out = 'end';
+      setTimeout(() => { if (Net.code) { showOv(lobby); renderLobby(); } }, MODE === 'tether' && S.role !== 'local' ? 900 : 300);
+      break;
+    case 'in': if (MODE === 'tether' && S.role === 'host') onRemoteInput(m); break;
+    case 'st': if (MODE === 'tether' && S.role === 'guest') onHostState(m); break;
+    case 'error':
+      Net.want = false; Net.code = '';
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      openMenu(Net.kind || 'race'); menuNote(ERR[m.e] || 'Could not join that room.');
+      break;
+  }
+}
+function onStart(m) {
+  hideOvs();
+  if (m.kind === 'race') {
+    if (MODE === 'race' && S.race && S.race.at === m.at) return; // reconnected mid-race: keep climbing
+    Net.ghosts = {};
+    newRun({ mode: 'race', seed: m.seed, race: { mode: m.mode, at: m.at, out: null, players: m.players } });
+    for (const p of m.players) if (p.id !== Net.you) ghost(p.id);
+  } else {
+    if (MODE === 'tether' && S.startAt === m.at) return;
+    Net.sts = []; Net.hOff = null;
+    newRun({ mode: 'tether', seed: m.seed, role: m.host === Net.you ? 'host' : 'guest' });
+    S.startAt = m.at;
+  }
+}
+// host: the guest's thumb, sent over the room
+function onRemoteInput(m) {
+  const p = S.ps[1];
+  if (m.k === 'aim') p.rAim = m.on;
+  else if (m.k === 'hold') p.rHold = m.on;
+  else if (m.k === 'fling') {
+    p.rAim = false;
+    const L = Math.hypot(m.dx, m.dy);
+    if (L > 0.5 && !inputLocked() && canAim(p)) { const v = flingVel(p, m.dx / L, m.dy / L, clamp(m.pw, 0, 1)); if (!p.a) p.whip = true; launch(p, v.x, v.y); }
+  }
+}
+function hostState() {
+  const r1 = v => Math.round(v * 10) / 10;
+  const m = { t: 'st', T: Math.round(S.t * 1000) / 1000, M: r1(S.M), sc: S.score, mh: r1(S.maxH), my: r1(S.murkY), ch: S.chain, d: S.dead ? 1 : 0, lc: S.lastCatcher, yk: Math.round(S.yankT * 100) / 100,
+    p: S.ps.map(q => [r1(q.x), r1(q.y), q.vx | 0, q.vy | 0, q.state === 'fly' ? 1 : 0, q.a && q.a.id !== undefined ? q.a.id : -1, Math.round(q.carry * 100) / 100, q.syrup ? 1 : 0]), ev: S.evq.splice(0, 40) };
+  let s = JSON.stringify(m);
+  if (s.length > 3800) { m.ev = m.ev.filter(e => e[0] !== 's' && e[0] !== 'x'); s = JSON.stringify(m); }
+  if (s.length <= 3800) Net.ws && Net.ws.readyState === 1 && Net.ws.send(s);
+}
+// guest: apply the host's climb
+function onHostState(m) {
+  const now = performance.now() / 1000;
+  if (Net.sts.length && m.T <= Net.sts[Net.sts.length - 1].T) return;
+  Net.sts.push(m); if (Net.sts.length > 12) Net.sts.shift();
+  const off = m.T - now;
+  Net.hOff = Net.hOff === null ? off : off > Net.hOff ? Net.hOff + (off - Net.hOff) * 0.5 : Net.hOff + (off - Net.hOff) * 0.05;
+  const byId = id => S.anchors.find(a => a.id === id);
+  for (const e of m.ev || []) {
+    const k = e[0];
+    if (k === 'p') S.pops.push({ x: e[1], y: e[2], txt: e[3], col: e[4], size: e[5], life: 1.1, max: 1.1 });
+    else if (k === 'x') burst(e[1], e[2], e[3], e[4], e[5], e[6], e[7]);
+    else if (k === 's') tone(e[1], e[2], e[3], e[4], e[5]);
+    else if (k === 'b') { const a = byId(e[1]); if (a) a.alive = false; }
+    else if (k === 'c') { const a = byId(e[1]); if (a) a.crT = 1.3; }
+    else if (k === 'w') { const a = byId(e[1]); if (a) a.wobT = S.t; }
+    else if (k === 'g') { const g = S.gems.find(q => q.id === e[1]); if (g) g.alive = false; }
+  }
+  Object.assign(S, { M: m.M, score: m.sc, maxH: m.mh, chain: m.ch, lastCatcher: m.lc, yankT: m.yk });
+  S.bestY = Math.min(S.bestY, -m.mh * PXM);
+  if (m.T > 0.05) { S.flung = S.flung || m.p.some(q => q[4] === 1); S.murkOn = true; }
+  if (m.d && !S.dead) { S.dead = true; S.deadT = 0; aims[0] = aims[1] = null; vib([30, 40, 60]); }
+}
+function guestFrame(dt) {
+  const sts = Net.sts;
+  if (!sts.length) { stepFx(dt); return; }
+  const rt = performance.now() / 1000 + Net.hOff - 0.1;
+  S.t = Math.max(S.t, Math.min(rt, sts[sts.length - 1].T + 0.25));
+  moveAnchors();
+  let a = sts[0], b = sts[0];
+  for (let i = sts.length - 1; i >= 0; i--) if (sts[i].T <= S.t) { a = sts[i]; b = sts[Math.min(i + 1, sts.length - 1)]; break; }
+  const f = b.T > a.T ? clamp((S.t - a.T) / (b.T - a.T), 0, 1) : 0;
+  for (let i = 0; i < 2; i++) {
+    const p = S.ps[i], A = a.p[i], B = b.p[i];
+    p.state = B[4] ? 'fly' : 'hang'; p.vx = B[2]; p.vy = B[3]; p.carry = B[6]; p.syrup = !!B[7];
+    const anc = !B[4] && B[5] >= 0 ? S.anchors.find(q => q.id === B[5]) : null;
+    p.a = anc || (B[4] ? null : p.a && p.a.id === B[5] ? p.a : null);
+    if (anc) { p.x = anc.x; p.y = anc.y + 3; }
+    else { p.x = A[0] + (B[0] - A[0]) * f; p.y = A[1] + (B[1] - A[1]) * f; }
+    if (!p.a && !B[4]) p.a = { x: p.x, y: p.y - 3, bx: p.x, r: 0, type: 'moss', alive: true }; // stuck to moss or the floor
+    if (p.state === 'fly') p.tautT = Math.hypot(S.ps[0].x - S.ps[1].x, S.ps[0].y - S.ps[1].y) > TL - 2 ? S.t : p.tautT;
+    if (p.state === 'fly' && Math.random() < dt * 70) trail(p);
+  }
+  S.murkY += (b.my - S.murkY) * Math.min(1, dt * 10);
+  for (const an of S.anchors) if (an.type === 'c' && an.crT >= 0 && an.alive) an.crT = Math.max(0, an.crT - dt);
+  if (S.dead) S.deadT += dt;
+  stepFx(dt);
+}
+function netTick(now) {
+  if (!Net.ws || Net.ws.readyState !== 1 || !S) return;
+  if (MODE === 'race' && raceLive() && !S.race.out && !S.dead && now - Net.lastSnap > 100) {
+    Net.lastSnap = now; const p = S.p;
+    netSend({ t: 'snap', rt: Math.round(raceTime() * 1000) / 1000, x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, vx: p.vx | 0, vy: p.vy | 0, s: p.state === 'fly' ? 1 : 0, h: Math.floor(S.maxH) });
+  }
+  if (MODE === 'tether' && S.role === 'host' && now - Net.lastSt > 50) { Net.lastSt = now; hostState(); }
+}
+
+// ---------- menus ----------
+const menu = $('menu'), lobby = $('lobby'), mpBtn = $('mpBtn');
+function hideOvs() { for (const o of [menu, lobby, over]) o.classList.remove('on'); }
+function showOv(o) { hideOvs(); o.classList.add('on'); }
+let menuKind = 'race';
+function openMenu(kind) {
+  showOv(menu);
+  $('mnName').value = store.get('name', '');
+  $('mnMain').hidden = !!kind; $('mnRoom').hidden = !kind;
+  if (kind) { menuKind = kind; $('mnRoomT').textContent = kind === 'race' ? 'Race: everyone climbs the same shaft, and rivals show as ghosts.' : 'Tether online: two phones, one strand of silk.'; $('mnT').textContent = kind === 'race' ? 'Race' : 'Tether online'; }
+  else $('mnT').textContent = 'Play with friends';
+  menuNote('');
+}
+const menuNote = t => { $('mnNote').textContent = t; };
+const lobbyNote = t => { $('lbNote').textContent = t; };
+mpBtn.addEventListener('click', () => { audioInit(); if (MODE === 'race') leaveRoom(); else openMenu(); });
+$('mp').addEventListener('click', () => openMenu());
+$('mnName').addEventListener('input', e => store.set('name', e.target.value.trim().slice(0, 12)));
+for (const b of menu.querySelectorAll('[data-go]')) b.addEventListener('click', () => {
+  audioInit();
+  const go = b.dataset.go;
+  if (go === 'race' || go === 'tether') openMenu(go);
+  else if (go === 'couch') { hideOvs(); newRun({ mode: 'tether', couch: true }); }
+  else { hideOvs(); if (MODE !== 'solo' || S.dead || S.flung) newRun(); }
+});
+$('mnBack').addEventListener('click', () => openMenu());
+$('mnCreate').addEventListener('click', () => netCreate(menuKind));
+$('mnCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); });
+$('mnJoin').addEventListener('click', () => { const c = $('mnCode').value; if (c.length !== 4) { menuNote('Room codes are 4 letters.'); return; } netJoin(c); });
+$('mnCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('mnJoin').click(); });
+$('lbLeave').addEventListener('click', leaveRoom);
+$('lbReady').addEventListener('click', () => { audioInit(); const me = Net.players.find(p => p.id === Net.you); netSend({ t: 'ready', on: !(me && me.ready) }); });
+for (const b of $('lbMode').querySelectorAll('button')) b.addEventListener('click', () => netSend({ t: 'mode', mode: b.dataset.m }));
+$('lbShare').addEventListener('click', async () => {
+  const url = location.origin + location.pathname + '?room=' + Net.code, txt = Net.kind === 'tether' ? 'Climb Upwell with me in Tether' : 'Race me up Upwell';
+  try { if (navigator.share) { await navigator.share({ title: 'Upwell', text: txt, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); lobbyNote('Invite link copied.'); } catch (e) { lobbyNote('Share this link: ' + url); }
+});
+function li(dot, name, right, ok) {
+  const el = document.createElement('li'), d = document.createElement('i'), b = document.createElement('b'), s = document.createElement('span');
+  d.className = 'dot'; d.style.background = dot; b.textContent = name; s.textContent = right; if (ok) s.className = 'ok';
+  el.append(d, b, s); return el;
+}
+function renderLobby() {
+  const tet = Net.kind === 'tether', me = Net.players.find(p => p.id === Net.you), R = Net.result;
+  $('lbT').textContent = R ? (R.kind === 'race' ? 'Race results' : R.why === 'left' ? 'The strand snapped' : 'You climbed ' + R.h + ' m together') : tet ? 'Tether room' : Net.kind ? 'Race room' : 'Joining room';
+  $('lbRes').hidden = !R;
+  const rl = $('lbResList'); rl.textContent = '';
+  if (R && R.kind === 'race') R.order.forEach((r, i) => rl.append(li(PALS[r.id % 4].dot, ordinal(i + 1) + '  ' + r.name + (r.id === Net.you ? ' (you)' : ''), r.s === 'fin' ? r.t.toFixed(1) + ' s' : r.h + ' m', i === 0)));
+  else if (R) rl.append(li('#ffcf6a', R.why === 'left' ? 'A phone lost its connection' : 'Score ' + R.score.toLocaleString(), R.why === 'left' ? '' : 'chain ' + R.chain, false));
+  $('lbCode').textContent = Net.code || '----';
+  $('lbMode').hidden = tet || !Net.kind;
+  for (const b of $('lbMode').querySelectorAll('button')) { b.classList.toggle('on', b.dataset.m === Net.mode); b.disabled = Net.you !== Net.host; }
+  const pl = $('lbList'); pl.textContent = '';
+  for (const p of Net.players) pl.append(li(PALS[p.id % 4].dot, p.name + (p.id === Net.you ? ' (you)' : ''), p.ready ? 'Ready' : 'Not ready', p.ready));
+  const n = Net.players.length;
+  $('lbInfo').textContent = !Net.kind ? 'Connecting\u2026' : tet ? (n < 2 ? 'Waiting for your partner. Send them the invite link or the code.' : 'The climb starts when you are both ready.')
+    : (Net.you === Net.host ? 'You pick the mode. ' : '') + (Net.mode === 'sprint' ? 'First to the gold line at 250 m wins.' : 'The Murk speeds up. Last climber left wins.') + ' The race starts when everyone is ready.';
+  $('lbReady').textContent = me && me.ready ? 'Not ready yet' : R ? (tet ? 'Climb again' : 'Race again') : "I'm ready";
+  $('lbReady').disabled = !me;
+}
+
 // ---------- loop ----------
 let last = 0, acc = 0, running = true;
 function frame(now) {
   requestAnimationFrame(frame);
   if (!running || !S) { last = now; return; }
   const dt = Math.min((now - last) / 1000 || 0, 0.1); last = now;
-  acc += dt;
-  while (acc >= STEP) { step(STEP); acc -= STEP; }
-  const ty = S.p.y - viewH * 0.62, kk = ty < S.camY ? 7 : 2.2;
-  if (!S.dead) {
+  if (S.role === 'guest') { acc = 0; guestFrame(dt); }
+  else { acc += dt; while (acc >= STEP) { step(STEP); acc -= STEP; } }
+  const fy = focusY();
+  let ty = fy - viewH * 0.62, kk = ty < S.camY ? 7 : 2.2;
+  const spectate = MODE === 'race' && (S.dead || S.race.out === 'fin') ? leaderY() : null;
+  if (spectate !== null) { ty = spectate - viewH * 0.55; kk = 2.2; }
+  if (!S.dead || spectate !== null) {
     S.camY += (ty - S.camY) * (1 - Math.exp(-kk * dt));
-    S.camY = clamp(S.camY, S.p.y - viewH * 0.82, S.p.y - viewH * 0.18);
+    if (spectate === null) S.camY = clamp(S.camY, fy - viewH * 0.82, fy - viewH * 0.18);
+    if (S.ps && !S.dead) { const lo = Math.max(S.ps[0].y, S.ps[1].y), hi = Math.min(S.ps[0].y, S.ps[1].y); S.camY = clamp(S.camY, lo - viewH * 0.9, hi - viewH * 0.1); }
   }
   if (S.chainShow > 0) S.chainShow -= dt;
   for (const f of FEAT) if (!S.seen[f.k] && S.maxH > f.h - 15) { S.seen[f.k] = true; S.banner = { t: f.t, life: 3 }; }
   if (S.banner) { S.banner.life -= dt; if (S.banner.life <= 0) S.banner = null; }
   gen();
+  netTick(now);
   render();
-  if (S.dead && !S.shown && S.deadT > 0.75) showOver();
+  if (S.dead && !S.shown && S.deadT > 0.75 && S.role === 'local' && MODE !== 'race') showOver();
+  const anyOv = over.classList.contains('on') || menu.classList.contains('on') || lobby.classList.contains('on');
+  const btn = anyOv ? '' : MODE === 'solo' && !S.flung && !S.dead ? 'Play with friends' : MODE === 'race' && (S.race.out || S.dead) ? 'Leave race' : MODE === 'tether' && S.couch && !S.flung ? 'Back to menu' : '';
+  if (mpBtn.textContent !== btn) mpBtn.textContent = btn;
+  mpBtn.classList.toggle('on', !!btn);
 }
 document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) { last = performance.now(); acc = 0; } });
 
@@ -889,6 +1484,8 @@ function start(d) {
   if (d && d.stats && !store.get('runs', 0)) Object.assign(stats, d.stats);
   newRun();
   requestAnimationFrame(t => { last = t; frame(t); });
+  const code = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
+  if (/^[A-Z]{4}$/.test(code)) netJoin(code);
 }
 start({});
 }
