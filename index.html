@@ -848,12 +848,10 @@ document.addEventListener('visibilitychange', () => { running = !document.hidden
 
 function start(d) {
   if (d && d.stats && !store.get('runs', 0)) Object.assign(stats, d.stats);
-  window.claude?.hot?.snapshot?.(() => ({ stats }));
   newRun();
   requestAnimationFrame(t => { last = t; frame(t); });
 }
-const hot = window.claude?.hot;
-if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
+start({});
 }
 </script>
 </body>
