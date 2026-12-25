@@ -1,18 +1,18 @@
 # Upwell
 
-A one-thumb slingshot climber for vertical screens. Fling yourself up a glowing shaft from crystal to crystal and stay ahead of the Murk rising from below.
+A one-thumb slingshot climber for vertical screens. Fling yourself up a glowing shaft from web to web and stay ahead of the Murk rising from below.
 
 **Play it:** [upwell.sidplay.dev](https://upwell.sidplay.dev)
 
 ## How to play
 
 - **Drag back and let go** to fling. The dotted arc shows where you'll go.
-- **Catch a crystal anchor** and you stick to it automatically.
+- **Land in a web** and you stick to it automatically.
 - **Bounce off the walls** to build your multiplier and carry momentum into the next fling.
-- **Touch and hold while flying** to pass through anchors and keep the combo going.
+- **Touch and hold while flying** to pass through webs and keep the combo going.
 - **Don't let the Murk catch you.** Touching its edge slows you down, and sinking into it ends the run.
 
-New elements appear as you climb: rubber walls (50 m), cracked anchors (100 m), ice walls (150 m), swinging anchors (200 m), moss walls (250 m), sliding anchors (300 m), side winds (350 m) and updrafts (420 m).
+New elements appear as you climb: rubber walls (50 m), dry webs that burn away (100 m), ice walls (150 m), swinging webs (200 m), moss walls (250 m), sliding webs (300 m), side winds (350 m) and updrafts (420 m).
 
 Your best height and score are saved in your browser.
 
