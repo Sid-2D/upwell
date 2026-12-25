@@ -32,4 +32,4 @@ Then visit http://localhost:8000.
 
 ## Deploying
 
-The site is static, so any static host works. The live version runs on Cloudflare Pages.
+The site is static, so any static host works. The live version runs on Cloudflare Pages, which deploys every push to `main` automatically.
