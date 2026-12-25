@@ -1238,8 +1238,28 @@ const pid = (() => {
 const myName = () => String(store.get('name', '') || 'Player').slice(0, 12);
 function netNow() { return Date.now() + Net.off; }
 function netSend(m) { if (Net.ws && Net.ws.readyState === 1) { try { Net.ws.send(JSON.stringify(m)); } catch (e) {} } }
+// The room server can be asleep (free hosting sleeps when idle), so wake it first and say so
+let awake = 0;
+async function wakeServer(say) {
+  if (Date.now() - awake < 5 * 60 * 1000) return true;
+  const t0 = Date.now(), slow = setTimeout(() => say('Waking up the room server. This can take up to a minute.'), 1500);
+  try {
+    while (Date.now() - t0 < 100000) {
+      try {
+        const c = new AbortController(), to = setTimeout(() => c.abort(), 15000);
+        const r = await fetch(ROOMS + '/', { cache: 'no-store', signal: c.signal });
+        clearTimeout(to);
+        if (r.ok) { awake = Date.now(); return true; }
+      } catch (e) {}
+      await new Promise(r => setTimeout(r, 2000));
+    }
+    return false;
+  } finally { clearTimeout(slow); }
+}
 async function netCreate(kind) {
   menuNote('Creating a room\u2026'); $('mnCreate').disabled = true;
+  if (!(await wakeServer(menuNote))) { menuNote("Couldn't reach the room server. Check your connection and try again."); $('mnCreate').disabled = false; return; }
+  menuNote('Creating a room\u2026');
   try {
     const r = await fetch(ROOMS + '/new?kind=' + kind, { method: 'POST' });
     if (!r.ok) throw new Error(r.status);
@@ -1251,7 +1271,8 @@ function netJoin(code) {
   netClose();
   Object.assign(Net, { code: code.toUpperCase(), kind: '', want: true, tries: 0, result: null, players: [], you: -1, host: -1, phase: 'lobby', ghosts: {} });
   try { history.replaceState(null, '', '?room=' + Net.code); } catch (e) {}
-  showOv(lobby); renderLobby(); connect();
+  showOv(lobby); renderLobby();
+  wakeServer(lobbyNote).then(ok => { if (!Net.want) return; if (ok) { lobbyNote(''); connect(); } else lobbyNote("Couldn't reach the room server. Leave and try again."); });
 }
 function connect() {
   const ws = new WebSocket(ROOMS.replace(/^http/, 'ws') + '/room/' + Net.code + '?pid=' + pid + '&name=' + encodeURIComponent(myName()));
