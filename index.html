@@ -564,10 +564,11 @@ function drawAnchor(a, p, hold) {
   const jig = 1 + 0.14 * wb * Math.sin((S.t - (a.wobT || 0)) * 32);
   const sag = 3 * wb + (a === p.a && p.state === 'hang' ? 2 : 0);
   if (a.type === 's') {
-    ctx.strokeStyle = 'rgba(255,224,160,.6)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(a.px, a.py); ctx.lineTo(x, y - R * 0.9); ctx.stroke();
+    const rl = Math.hypot(a.px - x, a.py - y) || 1;
+    ctx.strokeStyle = 'rgba(255,224,160,.6)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(a.px, a.py); ctx.lineTo(x + (a.px - x) / rl * R * 0.9, y + (a.py - y) / rl * R * 0.9); ctx.stroke();
     ctx.fillStyle = '#7a5a2a'; ctx.beginPath(); ctx.arc(a.px, a.py, 3.5, 0, 6.283); ctx.fill();
   }
-  const col = a.type === 's' ? [255, 206, 110] : a.type === 'c' ? [232, 178, 104] : a.type === 'm' ? [182, 156, 255] : [110, 238, 214];
+  const col = a.type === 's' ? [255, 206, 110] : a.type === 'c' ? [196, 164, 128] : a.type === 'm' ? [182, 156, 255] : [110, 238, 214];
   ctx.globalAlpha = hold && p.state === 'fly' && a !== S.ignore ? 0.4 : 1;
   if (a.type === 'm') {
     ctx.strokeStyle = 'rgba(160,130,255,.25)'; ctx.lineWidth = 2; ctx.setLineDash([4, 6]);
@@ -575,10 +576,11 @@ function drawAnchor(a, p, hold) {
   }
   // how much of the web is left: a dry web burns from the rim inwards
   const f = burning ? 1 - a.crT / 1.3 : 0, keep = R * (1 - f);
-  const silk = (k) => rgb(col.map(v => Math.min(255, v + 60 * k)), 0.55 + 0.4 * k);
+  const dryW = a.type === 'c';
+  const silk = (k) => rgb(col.map(v => Math.min(255, v + (dryW ? 30 : 60) * k)), (dryW ? 0.45 : 0.55) + 0.4 * k);
   // soft glow behind
   const gl = ctx.createRadialGradient(x, y, 2, x, y, R * 2);
-  gl.addColorStop(0, rgb(burning ? [255, 140, 60] : col, burning ? 0.35 : 0.22)); gl.addColorStop(1, rgb(col, 0));
+  gl.addColorStop(0, rgb(burning ? [255, 140, 60] : col, burning ? 0.35 : dryW ? 0.1 : 0.22)); gl.addColorStop(1, rgb(col, 0));
   ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, R * 2, 0, 6.283); ctx.fill();
   const N = 8, seed = a.bx * 0.37 + a.y * 0.11, rot = a.type === 'm' ? S.t * 0.6 : seed % 1;
   const pt = (i, rr) => { const q = rot + i * 6.2832 / N, s = rr * jig; return [x + Math.cos(q) * s, y + Math.sin(q) * s + sag * (rr / R)]; };
@@ -626,9 +628,15 @@ function drawAnchor(a, p, hold) {
     ctx.fillStyle = 'rgba(255,230,150,.9)';
     for (let i = 0; i < N; i++) { const [ex, ey] = pt(i + Math.random() * 0.3, keep); ctx.beginPath(); ctx.arc(ex, ey, 1.2 + Math.random() * 1.4, 0, 6.283); ctx.fill(); }
   }
+  // dry webs: loose broken threads hanging down
+  if (dryW && !burning) {
+    ctx.strokeStyle = rgb(col, 0.55); ctx.lineWidth = 0.9; ctx.beginPath();
+    for (let i = 0; i < 3; i++) { const [hx, hy] = pt(1.3 + i * 1.1 + (seed % 1), R * (0.7 + 0.15 * i)); const L = 6 + 4 * ((seed * (i + 2)) % 1), sw = Math.sin(S.t * 1.7 + i + seed) * 2; ctx.moveTo(hx, hy); ctx.quadraticCurveTo(hx + sw, hy + L * 0.6, hx + sw * 0.5, hy + L); }
+    ctx.stroke();
+  }
   // hub knot and dew drops that catch the light
   ctx.fillStyle = silk(1); ctx.beginPath(); ctx.arc(x, y + sag * 0.1, 2.4, 0, 6.283); ctx.fill();
-  if (!burning) {
+  if (!burning && !dryW) {
     for (let i = 0; i < 3; i++) {
       const k = rings[(i + (seed * 3 | 0)) % 3], [dx, dy] = pt(i * 2.7 + seed, R * k);
       const tw = 0.5 + 0.5 * Math.sin(S.t * 2.5 + i * 2 + seed);
